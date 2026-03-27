@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enterprise FDE Bootcamp — Week 1 (v2)</title>
+  <style>
+    :root {
+      --accent: #6c5ce7;
+      --accent2: #00cec9;
+      --accent3: #fdcb6e;
+      --accent4: #e17055;
+      --bg: #0f111a;
+      --fg: #e8e9f3;
+      --faint: #8b8ba6;
+      --border: #2a2d3a;
+      --success: #00d084;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+    }
+    .header {
+      background: linear-gradient(135deg, #1a1d27 0%, #2d1f5e 50%, #1a1d27 100%);
+      padding: 3rem 2rem;
+      border-bottom: 2px solid var(--accent);
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header p { color: var(--faint); font-size: 1rem; }
+    .sticky-progress {
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .progress-bar {
+      flex: 1;
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      margin: 0 1rem;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      width: 0%;
+      transition: width 0.2s;
+    }
+    .overall-pct { color: var(--accent); font-weight: bold; font-size: 0.9rem; }
+    .day-tabs {
+      display: flex;
+      gap: 0.5rem;
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .day-tab {
+      padding: 0.75rem 1.5rem;
+      border: 2px solid var(--border);
+      background: transparent;
+      color: var(--faint);
+      cursor: pointer;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .day-tab.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+    .day-tab:hover { border-color: var(--accent2); }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .stat {
+      background: var(--border);
+      padding: 1rem;
+      border-radius: 6px;
+      border-left: 4px solid var(--accent2);
+    }
+    .stat-label { color: var(--faint); font-size: 0.85rem; }
+    .stat-value { font-size: 1.5rem; font-weight: bold; color: var(--accent); }
+    .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+    .day-section { display: none; }
+    .day-section.active { display: block; }
+    .day-header {
+      font-size: 2rem;
+      color: var(--accent);
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .day-time { color: var(--faint); font-size: 1rem; }
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .module {
+      background: var(--border);
+      border: 1px solid #3a3d4a;
+      border-radius: 8px;
+      padding: 1.5rem;
+      transition: all 0.3s;
+    }
+    .module:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 20px rgba(108, 92, 231, 0.2);
+    }
+    .mc { cursor: pointer; }
+    .mt {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: var(--accent2);
+      margin-bottom: 0.5rem;
+    }
+    .mm {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      color: var(--faint);
+    }
+    .tb {
+      background: var(--accent);
+      color: var(--bg);
+      padding: 0.25rem 0.75rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+    .date-badge {
+      background: var(--accent3);
+      color: var(--bg);
+      padding: 0.2rem 0.6rem;
+      border-radius: 3px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 0.5rem;
+    }
+    .mb {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    .mb.expanded { max-height: 1500px; }
+    .mi {
+      color: var(--faint);
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+    .ei {
+      display: inline-block;
+      transition: transform 0.2s;
+      margin-left: 0.5rem;
+    }
+    .ei.expanded { transform: rotate(180deg); }
+    .tl {
+      display: inline-block;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-right: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .tl.cursor { background: rgba(108, 92, 231, 0.3); color: var(--accent); border: 1px solid var(--accent); }
+    .tl.claude { background: rgba(0, 206, 201, 0.3); color: var(--accent2); border: 1px solid var(--accent2); }
+    .tl.supabase { background: rgba(253, 203, 110, 0.3); color: var(--accent3); border: 1px solid var(--accent3); }
+    .tl.lovable { background: rgba(225, 112, 85, 0.3); color: var(--accent4); border: 1px solid var(--accent4); }
+    .tl.replit { background: rgba(108, 92, 231, 0.2); color: var(--accent); border: 1px solid var(--accent); }
+    .tl.codex { background: rgba(0, 206, 201, 0.2); color: var(--accent2); border: 1px solid var(--accent2); }
+    .tl.vercel { background: rgba(255, 255, 255, 0.1); color: var(--fg); border: 1px solid var(--border); }
+    .tl.figma { background: rgba(253, 203, 110, 0.2); color: var(--accent3); border: 1px solid var(--accent3); }
+    .vl {
+      display: block;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 1rem;
+      border-radius: 6px;
+      margin: 1rem 0;
+      text-decoration: none;
+      color: var(--fg);
+      transition: all 0.2s;
+    }
+    .vl:hover { border-color: var(--accent2); }
+    .yi {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      background: #ff0000;
+      border-radius: 4px;
+      margin-right: 1rem;
+      vertical-align: middle;
+    }
+    .vi {
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .vt { font-weight: bold; color: var(--fg); }
+    .vc { color: var(--faint); font-size: 0.85rem; }
+    .vd { color: var(--accent3); font-size: 0.85rem; margin-left: 0.5rem; }
+    .ab {
+      background: var(--bg);
+      border-left: 4px solid var(--accent4);
+      padding: 1rem;
+      border-radius: 4px;
+      margin: 1rem 0;
+    }
+    .ab-title { font-weight: bold; color: var(--accent4); margin-bottom: 0.5rem; }
+    .sc {
+      background: var(--bg);
+      border-left: 4px solid var(--success);
+      padding: 1rem;
+      border-radius: 4px;
+      margin: 1rem 0;
+    }
+    .sc-title { font-weight: bold; color: var(--success); margin-bottom: 0.5rem; }
+    .sc-item { margin-left: 1rem; margin-bottom: 0.5rem; }
+    .sc-item:before { content: "✓ "; color: var(--success); }
+    .footer {
+      text-align: center;
+      padding: 3rem 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--faint);
+      margin-top: 3rem;
+    }
+    .footer a { color: var(--accent2); text-decoration: none; font-weight: bold; }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Enterprise FDE Bootcamp — Week 1 (v2)</h1>
+    <p>Days 1–4: Updated with content from the last 3-6 months. All videos and resources from Oct 2025 – March 2026.</p>
+  </div>
+
+  <div class="sticky-progress">
+    <span class="overall-pct" id="overall-pct">0%</span>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <span class="overall-pct" id="checked-count">0/48 modules</span>
+  </div>
+
+  <div class="day-tabs">
+    <button class="day-tab active" onclick="switchDay(1)">Day 1 <span style="opacity: 0.6">(0%)</span></button>
+    <button class="day-tab" onclick="switchDay(2)">Day 2 <span style="opacity: 0.6">(0%)</span></button>
+    <button class="day-tab" onclick="switchDay(3)">Day 3 <span style="opacity: 0.6">(0%)</span></button>
+    <button class="day-tab" onclick="switchDay(4)">Day 4 <span style="opacity: 0.6">(0%)</span></button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-label">Total Duration</div>
+      <div class="stat-value">48 Hours</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Modules</div>
+      <div class="stat-value">32</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Video Content</div>
+      <div class="stat-value">~15 hrs</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Hands-On Build</div>
+      <div class="stat-value">~33 hrs</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- DAY 1 -->
+    <div id="day-1" class="day-section active">
+      <div class="day-header">
+        Day 1: Foundations + Your Tools
+        <div class="day-time">8 AM - 9 PM (13 hours)</div>
+      </div>
+
+      <div class="modules-grid">
+        <!-- 1.1 JS + TS -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">1.1 JS + TS Code Literacy <span class="date-badge">2026</span></div>
+          <div class="mm">
+            <span class="tb">30 min</span>
+            <span class="tl cursor">Cursor</span>
+            <span class="tl claude">Claude</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Learn to read and understand AI-generated JavaScript and TypeScript code patterns without deep dives into tutorial rabbit holes. Focus on pattern recognition and syntax basics.</div>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Use Claude Code to generate a simple function (e.g., email validator)</li>
+                <li>Ask Claude to explain the code line-by-line</li>
+                <li>Read the output and identify 5 common patterns</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Can explain what arrow functions do</div>
+              <div class="sc-item">Can spot async/await patterns</div>
+              <div class="sc-item">Understand prop types in React</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 1.2 React -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">1.2 React Crash Course <span class="date-badge">2024</span></div>
+          <div class="mm">
+            <span class="tb">3 hrs</span>
+            <span class="tl cursor">Cursor</span>
+            <span class="tl lovable">Lovable</span>
+          </div>
+          <div class="mb">
+            <div class="mi">React is how you build user interfaces. Every tool in your stack (Lovable, Cursor, Replit) generates React code. This is the most important foundational skill of the week. <strong>Code along with Brad — pause the video and type the code yourself.</strong></div>
+            <div class="mi" style="margin-top: 0.5rem; padding: 0.5rem; background: rgba(108,92,231,0.15); border-radius: 0.4rem;"><strong>Key Concepts:</strong> Components, props, state (useState, useEffect), React Router, JSON Server for fake APIs, Tailwind CSS, Vite build tool. These are the exact patterns AI tools generate.</div>
+            <a href="https://www.youtube.com/watch?v=LDB4uaJ87e0" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">React Crash Course 2024 — Build a Job Listing Frontend</div>
+                <div class="vc">Traversy Media</div>
+                <div class="vd">2 hr 50 min</div>
+              </div>
+            </a>
+            <div class="ab">
+              <div class="ab-title">Assignment: Build a Modified Version</div>
+              <ul style="margin-left: 1rem;">
+                <li>After finishing the video project, use <strong>Cursor AI</strong> to modify the job listing app: (1) change "Jobs" to "Enterprise Projects", (2) add a priority field (High/Medium/Low) to each listing, (3) add color coding based on priority</li>
+                <li>You should be prompting Cursor, not writing code from scratch</li>
+                <li>Break if stuck for more than 5 min — ask Claude to explain the concept</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">The modified app runs, shows colored priority badges</div>
+              <div class="sc-item">You can explain what components, props, and useState do</div>
+              <div class="sc-item">You can read AI-generated React code and understand the structure</div>
+              <div class="sc-item">You used Cursor to make the modifications, not hand-coding</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 1.3 Next.js -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">1.3 Next.js App Router <span class="date-badge">2025</span></div>
+          <div class="mm">
+            <span class="tb">1 hr</span>
+            <span class="tl cursor">Cursor</span>
+            <span class="tl vercel">Vercel</span>
+          </div>
+          <div class="mb">
+            <div class="mi">File-based routing, server/client components, and deployment fundamentals. Build full-stack mindset fast.</div>
+            <a href="https://www.youtube.com/watch?v=_SPoSMmN3ZU" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">Next.js 15 Full Tutorial</div>
+                <div class="vc">JavaScript Mastery</div>
+                <div class="vd">2.5 hrs</div>
+              </div>
+            </a>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Create new Next.js project with `npx create-next-app`</li>
+                <li>Build /dashboard and /settings routes</li>
+                <li>Add server component fetching dummy data</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Routes work and pages load</div>
+              <div class="sc-item">Server and client components differentiated</div>
+              <div class="sc-item">Navigation between pages works</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 1.4 Cursor -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">1.4 Cursor AI Deep Dive <span class="date-badge">2026</span></div>
+          <div class="mm">
+            <span class="tb">1.5 hrs</span>
+            <span class="tl cursor">Cursor</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Agent mode, Chat, Cmd+K, .cursorrules. Learn the real vibe coding workflow inside your IDE.</div>
+            <a href="https://www.youtube.com/watch?v=Py-FnSMOh_4" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">Cursor Vibe Coding Masterclass</div>
+                <div class="vc">Tech With Tim</div>
+                <div class="vd">1 hr</div>
+              </div>
+            </a>
+            <a href="https://www.youtube.com/watch?v=gqUQbjsYZLQ" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">AI Vibe Coding Workflow</div>
+                <div class="vc">ByteGrad</div>
+                <div class="vd">45 min</div>
+              </div>
+            </a>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Set up Cursor with Claude API key</li>
+                <li>Create a .cursorrules file defining your coding style</li>
+                <li>Use Agent mode to scaffold a new component</li>
+                <li>Use Cmd+K to auto-complete a complex function</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Cursor Chat responds to context requests</div>
+              <div class="sc-item">Agent mode scaffolds working code</div>
+              <div class="sc-item">Cmd+K completions feel natural</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 1.5 Claude Code -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">1.5 Claude Code Essentials <span class="date-badge">2026</span></div>
+          <div class="mm">
+            <span class="tb">1 hr</span>
+            <span class="tl claude">Claude</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Terminal agent, CLAUDE.md files, multi-file editing. Leverage Claude's server-side code automation.</div>
+            <a href="https://anthropic.skilljar.com/claude-code-in-action" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">Claude Code in Action (Anthropic Academy)</div>
+                <div class="vc">Anthropic</div>
+                <div class="vd">1.5 hrs</div>
+              </div>
+            </a>
+            <a href="https://www.youtube.com/watch?v=eUVxkBJoijE" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">Claude Code Deep Dive</div>
+                <div class="vc">Simon Scrapes</div>
+                <div class="vd">45 min</div>
+              </div>
+            </a>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Create a CLAUDE.md project file with context</li>
+                <li>Use Claude Code to refactor 3+ files at once</li>
+                <li>Run tests via Claude's terminal agent</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">CLAUDE.md loads project context correctly</div>
+              <div class="sc-item">Multi-file edits execute without errors</div>
+              <div class="sc-item">Terminal commands run and output shows</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 1.6 APIs & Databases -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">1.6 APIs & Databases <span class="date-badge">2025</span></div>
+          <div class="mm">
+            <span class="tb">45 min</span>
+            <span class="tl claude">Claude</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Every enterprise app is the same pattern: Frontend → API → Database → Response. REST APIs use HTTP verbs (GET, POST, PUT, DELETE). Databases store tables of data. SQL queries that data. You need this mental model to understand what Supabase is doing under the hood.</div>
+            <a href="https://www.youtube.com/watch?v=WXsD0ZgxjRw" class="vl" target="_blank">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">APIs for Beginners — Full Course</div>
+                <div class="vc">freeCodeCamp<span class="date-badge">2025</span></div>
+                <div class="vd">Watch first 30 min</div>
+              </div>
+            </a>
+            <a href="https://www.youtube.com/watch?v=zsjvFFKOm3c" class="vl" target="_blank">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">SQL in 100 Seconds</div>
+                <div class="vc">Fireship<span class="date-badge">2025</span></div>
+                <div class="vd">2 min</div>
+              </div>
+            </a>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Ask Claude: "Explain REST APIs to me like I'm 10. What are GET, POST, PUT, DELETE? Give me examples using a project management app."</li>
+                <li>Ask Claude: "Explain SQL with examples. How do I create a table, insert data, query data, and join two tables?"</li>
+                <li>Ask Claude to quiz you on HTTP status codes (200, 404, 401, 500) — you'll see these in error messages constantly</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Can explain what an API endpoint is and the 4 HTTP verbs</div>
+              <div class="sc-item">Can read a basic SQL SELECT/INSERT statement</div>
+              <div class="sc-item">Understand what a 401 vs 404 vs 500 error means</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- LUNCH -->
+        <div class="module" style="opacity: 0.6; cursor: default;">
+          <div class="mt">🍽️ Lunch Break</div>
+          <div class="mm"><span class="tb">30 min</span></div>
+        </div>
+
+        <!-- 1.7 Supabase -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">1.7 Supabase: Database + Auth + RLS <span class="date-badge">2025</span></div>
+          <div class="mm">
+            <span class="tb">2 hrs</span>
+            <span class="tl supabase">Supabase</span>
+            <span class="tl cursor">Cursor</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Create Postgres project, design tables, set up auth (magic links, OAuth), write RLS policies. Enterprise-grade backend in hours.</div>
+            <a href="https://supabase.com/docs/guides/database/postgres/row-level-security" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">Supabase RLS Documentation</div>
+                <div class="vc">Supabase</div>
+                <div class="vd">Reference</div>
+              </div>
+            </a>
+            <a href="https://supabase.com/docs/guides/auth" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">Supabase Auth Guide</div>
+                <div class="vc">Supabase</div>
+                <div class="vd">Reference</div>
+              </div>
+            </a>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Create Supabase project</li>
+                <li>Design schema: users, projects, tasks tables</li>
+                <li>Set up email auth with magic links</li>
+                <li>Write RLS policies: users can only see own data</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Database tables created and linked</div>
+              <div class="sc-item">Auth sign-up/login works locally</div>
+              <div class="sc-item">RLS policies block unauthorized access</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 1.8 Tailwind -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">1.8 Tailwind CSS Quick Reference <span class="date-badge">2025</span></div>
+          <div class="mm">
+            <span class="tb">15 min</span>
+            <span class="tl cursor">Cursor</span>
+          </div>
+          <div class="mb">
+            <div class="mi">You already used Tailwind in the React crash course (1.2). This is a quick cheat-sheet pass — bookmark the classes you'll use most. AI tools handle Tailwind for you, but you need to read and tweak what they generate.</div>
+            <div class="mi"><strong>Key Classes:</strong> flex, grid, gap, p-/m- (spacing), text-/font- (typography), bg-/border- (colors), sm:/md:/lg: (responsive), dark: (dark mode)</div>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Open the Tailwind docs cheat sheet and skim the spacing, flexbox, and responsive sections</li>
+                <li>Ask Cursor to make your 1.2 project responsive (mobile + desktop) — review the Tailwind classes it adds</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Can recognize common Tailwind classes in AI-generated code</div>
+              <div class="sc-item">Can ask Cursor to adjust spacing/layout and verify the result</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 1.9 Day 1 Capstone -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">1.9 Day 1 Capstone: Full-Stack Dashboard <span class="date-badge">2026</span></div>
+          <div class="mm">
+            <span class="tb">2 hrs</span>
+            <span class="tl cursor">Cursor</span>
+            <span class="tl claude">Claude</span>
+            <span class="tl supabase">Supabase</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Combine everything: Next.js + Supabase + Tailwind + Cursor AI + Claude Code. Build an enterprise dashboard concept.</div>
+            <div class="ab">
+              <div class="ab-title">Build Spec</div>
+              <ul style="margin-left: 1rem;">
+                <li>User dashboard showing welcome + stats</li>
+                <li>Sidebar navigation to Projects & Settings</li>
+                <li>Auth-protected routes</li>
+                <li>Pull real data from Supabase (even if dummy)</li>
+                <li>Fully styled with Tailwind</li>
+                <li>Deploy to Vercel (or save for Day 2)</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Dashboard loads after login</div>
+              <div class="sc-item">Navigation between pages works</div>
+              <div class="sc-item">Data fetches from Supabase</div>
+              <div class="sc-item">Responsive + polished UI</div>
+              <div class="sc-item">Deployed to live URL</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 2 -->
+    <div id="day-2" class="day-section">
+      <div class="day-header">
+        Day 2: AI Tools Mastery + First Enterprise App
+        <div class="day-time">8 AM - 8 PM (12 hours)</div>
+      </div>
+
+      <div class="modules-grid">
+        <!-- 2.1 Lovable -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">2.1 Lovable: Prompt-to-App <span class="date-badge">2026</span></div>
+          <div class="mm">
+            <span class="tb">45 min</span>
+            <span class="tl lovable">Lovable</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Rapid prototyping with natural language. Build polished UIs 10x faster. Great for MVPs and quick proof-of-concepts.</div>
+            <a href="https://lovable.dev/videos/tutorial" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">Lovable Official Tutorials</div>
+                <div class="vc">Lovable</div>
+                <div class="vd">45 min</div>
+              </div>
+            </a>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Create a new Lovable project</li>
+                <li>Describe a simple app (e.g., "expense tracker") in plain English</li>
+                <li>Iterate on the design via prompt refinements</li>
+                <li>Export the code</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">App UI renders and looks professional</div>
+              <div class="sc-item">Can iterate on design via text prompts</div>
+              <div class="sc-item">Code exports cleanly to React</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 2.2 Replit Agent -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">2.2 Replit Agent: Full App Building <span class="date-badge">2026</span></div>
+          <div class="mm">
+            <span class="tb">1 hr</span>
+            <span class="tl replit">Replit</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Replit Agent 4 builds full-stack apps from a single prompt — database, backend, frontend, and deployment in one shot. It's like having an entire dev team in your browser. Learn when to use Replit Agent vs Lovable vs Cursor vs Claude Code: Replit = fastest zero-to-deployed app, Lovable = best UI polish, Cursor = best for iterating on existing code, Claude Code = best for complex multi-file backend work.</div>
+            <a href="https://www.youtube.com/watch?v=IuGVdGcVFSk" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">Replit Agent: Build a Full App in Minutes</div>
+                <div class="vc">Replit</div>
+                <div class="vd">20 min</div>
+              </div>
+            </a>
+            <a href="https://creatoreconomy.so/p/replit-agent-4-is-here-plan-design-build-tutorial" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">Replit Agent 4: Plan, Design & Build (Tutorial)</div>
+                <div class="vc">Creator Economy</div>
+                <div class="vd">15 min read</div>
+              </div>
+            </a>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li><strong>Build a complete app with Replit Agent:</strong> Tell Agent "Build me a bookmark manager with categories, search, and a Chrome extension" — watch it scaffold the full stack</li>
+                <li>Iterate on the result: ask Agent to add authentication, improve the UI, or add a new feature</li>
+                <li>Deploy to a live Replit URL with one click</li>
+                <li><strong>Compare tools:</strong> Take the same app idea you built with Lovable (2.1) and note the differences — which was faster? Which produced better code? Which was easier to customize?</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Replit Agent builds a working full-stack app from your prompt</div>
+              <div class="sc-item">App has database, auth, and UI working together</div>
+              <div class="sc-item">You can iterate and add features via chat</div>
+              <div class="sc-item">App is deployed to a live URL</div>
+              <div class="sc-item">You can articulate when to use Replit vs Lovable vs Cursor vs Claude Code</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 2.3 OpenAI Codex -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">2.3 Async Background Tasks <span class="date-badge">2025</span></div>
+          <div class="mm">
+            <span class="tb">30 min</span>
+            <span class="tl codex">Async</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Background job handling, webhooks, async/await patterns. Enterprise apps need long-running tasks without blocking the UI.</div>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Build a Next.js API route that handles file upload</li>
+                <li>Process file asynchronously (don't wait)</li>
+                <li>Return immediately with job ID</li>
+                <li>Query job status on frontend</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Upload endpoint returns immediately</div>
+              <div class="sc-item">Status endpoint shows progress</div>
+              <div class="sc-item">Frontend doesn't freeze</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 2.4 Vibe Coding Workflow -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">2.4 Vibe Coding Workflow: The Real Flow <span class="date-badge">2026</span></div>
+          <div class="mm">
+            <span class="tb">2 hrs</span>
+            <span class="tl cursor">Cursor</span>
+            <span class="tl claude">Claude</span>
+            <span class="tl lovable">Lovable</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Plan in Claude → Scaffold in Lovable/Cursor → Refine in Claude Code. This is the KEY workflow for shipping 10x faster.</div>
+            <div class="mi"><strong>The Loop:</strong> (1) Describe feature in English to Claude, (2) Get architecture advice, (3) Scaffold UI in Lovable, (4) Build backend in Cursor, (5) Integrate with Claude Code terminal, (6) Deploy.</div>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Plan a small feature: "user profile editor"</li>
+                <li>Ask Claude to outline the architecture</li>
+                <li>Use Lovable to mock the UI</li>
+                <li>Use Cursor to build the form + API</li>
+                <li>Use Claude Code to integrate Supabase</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Plan is clear before coding</div>
+              <div class="sc-item">UI mockup from Lovable looks good</div>
+              <div class="sc-item">Backend code is clean and testable</div>
+              <div class="sc-item">Feature works end-to-end</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- LUNCH -->
+        <div class="module" style="opacity: 0.6; cursor: default;">
+          <div class="mt">🍽️ Lunch Break</div>
+          <div class="mm"><span class="tb">30 min</span></div>
+        </div>
+
+        <!-- 2.5 Auth Deep Dive -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">2.5 Supabase Auth + RLS Deep Dive <span class="date-badge">2025</span></div>
+          <div class="mm">
+            <span class="tb">1 hr</span>
+            <span class="tl supabase">Supabase</span>
+          </div>
+          <div class="mb">
+            <div class="mi">OAuth flows, magic links, JWT tokens, RLS policy design. Production-ready auth patterns.</div>
+            <a href="https://supabase.com/docs/guides/auth" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">Supabase Auth Deep Dive</div>
+                <div class="vc">Supabase Docs</div>
+                <div class="vd">Reference</div>
+              </div>
+            </a>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Add GitHub OAuth to your dashboard</li>
+                <li>Write RLS policies for multi-tenant data</li>
+                <li>Test that users can't access others' data</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">OAuth login works</div>
+              <div class="sc-item">JWT tokens are valid</div>
+              <div class="sc-item">RLS blocks cross-user access</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 2.6 Git + GitHub + Deploy -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">2.6 Git + GitHub + Deployment <span class="date-badge">2025</span></div>
+          <div class="mm">
+            <span class="tb">1 hr</span>
+            <span class="tl vercel">Vercel</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Git basics, GitHub workflow, deploy to Vercel. Get your app live in minutes. Zero-downtime updates.</div>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Create GitHub repo for your dashboard</li>
+                <li>Initialize git, commit, push</li>
+                <li>Connect Vercel to GitHub</li>
+                <li>Deploy with auto-preview on PRs</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Code pushed to GitHub</div>
+              <div class="sc-item">Vercel auto-deploys on push</div>
+              <div class="sc-item">Live URL is accessible</div>
+              <div class="sc-item">Environment variables configured</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 2.7 Day 2 Capstone -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">2.7 Day 2 Capstone: Enterprise Dashboard (Full Stack) <span class="date-badge">2026</span></div>
+          <div class="mm">
+            <span class="tb">4 hrs</span>
+            <span class="tl cursor">Cursor</span>
+            <span class="tl claude">Claude</span>
+            <span class="tl supabase">Supabase</span>
+            <span class="tl vercel">Vercel</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Build a complete, production-ready dashboard: auth, CRUD, AI feature integration, deployed live.</div>
+            <div class="ab">
+              <div class="ab-title">Build Spec</div>
+              <ul style="margin-left: 1rem;">
+                <li>User auth (email + GitHub OAuth)</li>
+                <li>Dashboard with user data from Supabase</li>
+                <li>CRUD forms (create/edit/delete items)</li>
+                <li>One AI feature: e.g., auto-generate item descriptions using Claude API</li>
+                <li>Fully styled, responsive</li>
+                <li>Deployed to Vercel with live domain</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Auth flow works (sign up, login, OAuth)</div>
+              <div class="sc-item">CRUD operations work (Create, Read, Update, Delete)</div>
+              <div class="sc-item">AI feature generates output</div>
+              <div class="sc-item">RLS prevents unauthorized access</div>
+              <div class="sc-item">Deployed and live</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 3 -->
+    <div id="day-3" class="day-section">
+      <div class="day-header">
+        Day 3: AI Agents + MCP + Integration
+        <div class="day-time">8 AM - 8 PM (12 hours)</div>
+      </div>
+
+      <div class="modules-grid">
+        <!-- 3.1 AI Agents Concepts -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">3.1 What Are AI Agents? <span class="date-badge">2026</span></div>
+          <div class="mm">
+            <span class="tb">30 min</span>
+            <span class="tl claude">Claude</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Agent fundamentals: goals, tools, reasoning, loops. Why agents matter for enterprise automation.</div>
+            <div class="mi"><strong>Key Concepts:</strong> Tool use, reasoning loops, function calling, error recovery, multi-step reasoning.</div>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Read Anthropic's agent overview (docs link below)</li>
+                <li>List 3 real-world agent use cases</li>
+                <li>Sketch an agent architecture for one</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Can explain what a tool is</div>
+              <div class="sc-item">Understand reasoning loops</div>
+              <div class="sc-item">See use cases beyond chatbots</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 3.2 Claude API + tool_use -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">3.2 Claude API + Tool Use <span class="date-badge">2026</span></div>
+          <div class="mm">
+            <span class="tb">1.5 hrs</span>
+            <span class="tl claude">Claude</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Build an agent with the Claude API. Define tools, handle responses, loop on results. Production agent patterns.</div>
+            <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">Claude Tool Use Documentation</div>
+                <div class="vc">Anthropic</div>
+                <div class="vd">Reference</div>
+              </div>
+            </a>
+            <a href="https://anthropic.skilljar.com/claude-with-the-anthropic-api" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">Anthropic Academy: Claude API Essentials</div>
+                <div class="vc">Anthropic</div>
+                <div class="vd">2 hrs</div>
+              </div>
+            </a>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Build a simple agent: takes a task, calls tools (search, calc, fetch)</li>
+                <li>Implement tool_use response handling</li>
+                <li>Add error recovery: retry on tool failure</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Agent calls tools correctly</div>
+              <div class="sc-item">Handles tool results and reasons over them</div>
+              <div class="sc-item">Recovers gracefully from errors</div>
+              <div class="sc-item">Completes multi-step tasks</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 3.3 MCP -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">3.3 MCP: Model Context Protocol <span class="date-badge">2025</span></div>
+          <div class="mm">
+            <span class="tb">1.5 hrs</span>
+            <span class="tl claude">Claude</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Build an MCP server. Expose custom data/tools to Claude. Standardized agent integration.</div>
+            <a href="https://learn.deeplearning.ai/courses/mcp-build-rich-context-ai-apps-with-anthropic" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">DeepLearning.AI MCP Course</div>
+                <div class="vc">DeepLearning.AI</div>
+                <div class="vd">2 hrs</div>
+              </div>
+            </a>
+            <a href="https://modelcontextprotocol.io/docs/develop/build-server" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">MCP Server Build Docs</div>
+                <div class="vc">Anthropic</div>
+                <div class="vd">Reference</div>
+              </div>
+            </a>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Build a simple MCP server (Node.js or Python)</li>
+                <li>Expose one tool: fetch data from your API</li>
+                <li>Connect it to Claude</li>
+                <li>Use Claude Code agent to call the MCP tool</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">MCP server starts and responds</div>
+              <div class="sc-item">Claude discovers MCP tools</div>
+              <div class="sc-item">Agent can call MCP tools</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 3.4 Claude Agent SDK -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">3.4 Claude Agent SDK <span class="date-badge">2026</span></div>
+          <div class="mm">
+            <span class="tb">1 hr</span>
+            <span class="tl claude">Claude</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Multi-agent orchestration. Delegate tasks to sub-agents. Enterprise workflow automation.</div>
+            <a href="https://platform.claude.com/docs/en/agent-sdk/overview" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">Claude Agent SDK Docs</div>
+                <div class="vc">Anthropic</div>
+                <div class="vd">Reference</div>
+              </div>
+            </a>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Design a workflow: e.g., "process order" with sub-agents</li>
+                <li>Build using Agent SDK: payment agent, shipping agent, notification agent</li>
+                <li>Orchestrate the flow</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">SDK is installed and working</div>
+              <div class="sc-item">Multiple agents can be instantiated</div>
+              <div class="sc-item">Workflow completes end-to-end</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- LUNCH -->
+        <div class="module" style="opacity: 0.6; cursor: default;">
+          <div class="mt">🍽️ Lunch Break</div>
+          <div class="mm"><span class="tb">30 min</span></div>
+        </div>
+
+        <!-- 3.5 Figma -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">3.5 Figma for Developers <span class="date-badge">2025</span></div>
+          <div class="mm">
+            <span class="tb">45 min</span>
+            <span class="tl figma">Figma</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Dev Mode, design-to-code workflows. Collaborate with designers. Code generation from Figma.</div>
+            <a href="https://www.youtube.com/watch?v=dXQ7IHkTiMQ" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">Figma Dev Mode Overview</div>
+                <div class="vc">Figma</div>
+                <div class="vd">15 min</div>
+              </div>
+            </a>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Open a Figma design (create or use a template)</li>
+                <li>Switch to Dev Mode</li>
+                <li>Inspect components, spacings, colors</li>
+                <li>Export CSS/code via Figma plugins</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Can navigate Dev Mode</div>
+              <div class="sc-item">Can inspect and measure components</div>
+              <div class="sc-item">Can export code or generate styles</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 3.6 n8n -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">3.6 n8n Workflow Automation <span class="date-badge">2025</span></div>
+          <div class="mm">
+            <span class="tb">1.5 hrs</span>
+            <span class="tl claude">Claude</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Visual workflow automation. Connect APIs, trigger agents, schedule jobs. Enterprise automation platform.</div>
+            <a href="https://www.youtube.com/watch?v=1MwSoB0gnM4" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">n8n Quick Start Tutorial</div>
+                <div class="vc">n8n</div>
+                <div class="vd">30 min</div>
+              </div>
+            </a>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Create an n8n account and workflow</li>
+                <li>Build a workflow: trigger on webhook → call Claude API → save to DB</li>
+                <li>Test the workflow</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Workflow executes without errors</div>
+              <div class="sc-item">Claude API integration works</div>
+              <div class="sc-item">Data persists in database</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 3.7 Day 3 Capstone -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">3.7 Day 3 Capstone: AI-Powered Enterprise Tool <span class="date-badge">2026</span></div>
+          <div class="mm">
+            <span class="tb">3.5 hrs</span>
+            <span class="tl claude">Claude</span>
+            <span class="tl supabase">Supabase</span>
+            <span class="tl vercel">Vercel</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Build an AI-powered tool using agents, tool_use, MCP, and RAG. Production-ready. Deploy live.</div>
+            <div class="ab">
+              <div class="ab-title">Build Spec (Choose One)</div>
+              <ul style="margin-left: 1rem;">
+                <li><strong>RAG Search Tool:</strong> Indexing system + Claude search agent. Upload docs, search semantically.</li>
+                <li><strong>AI Content Generator:</strong> Agent with templates + Claude API. Generate blog posts, emails, etc.</li>
+                <li><strong>Customer Support Agent:</strong> MCP server with ticket/FAQ tools. Auto-routes and responds to tickets.</li>
+                <li><strong>Data Processing Pipeline:</strong> n8n workflow + agent. Auto-processes CSV/JSON files.</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Tool uses Claude API (or agents)</div>
+              <div class="sc-item">At least one custom tool/MCP server</div>
+              <div class="sc-item">Handles multi-step reasoning</div>
+              <div class="sc-item">Data persists and is queryable</div>
+              <div class="sc-item">Deployed to live URL</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 4 -->
+    <div id="day-4" class="day-section">
+      <div class="day-header">
+        Day 4: Ship It – Testing, Architecture, Final Build
+        <div class="day-time">8 AM - 8 PM (12 hours)</div>
+      </div>
+
+      <div class="modules-grid">
+        <!-- 4.1 System Design -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">4.1 System Design Thinking <span class="date-badge">2025</span></div>
+          <div class="mm">
+            <span class="tb">45 min</span>
+            <span class="tl claude">Claude</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Architecture patterns for enterprise. Scalability, reliability, security. Design before coding.</div>
+            <div class="mi"><strong>Topics:</strong> Database normalization, caching layers, async jobs, error boundaries, monitoring.</div>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Sketch architecture for a real problem (e.g., content platform)</li>
+                <li>Define API contract (endpoints, schemas)</li>
+                <li>Plan database schema</li>
+                <li>ID potential bottlenecks</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Architecture is clear and documented</div>
+              <div class="sc-item">Considers scalability</div>
+              <div class="sc-item">Has error handling plan</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 4.2 AI-Generated Testing -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">4.2 AI-Generated Testing + Error Handling <span class="date-badge">2026</span></div>
+          <div class="mm">
+            <span class="tb">1 hr</span>
+            <span class="tl claude">Claude</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Use Claude Code to generate unit/integration tests. Add error boundaries. Test-driven debugging.</div>
+            <a href="https://nextjs.org/docs/app/getting-started/error-handling" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">Next.js Error Handling Guide</div>
+                <div class="vc">Vercel</div>
+                <div class="vd">Reference</div>
+              </div>
+            </a>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Use Claude Code to generate Jest tests for a component</li>
+                <li>Add error boundary component to your app</li>
+                <li>Write tests for error states</li>
+                <li>Test API error handling (404, 500, timeout)</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Tests run and pass</div>
+              <div class="sc-item">Error boundary catches errors</div>
+              <div class="sc-item">API errors handled gracefully</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 4.3 CI/CD -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">4.3 CI/CD with GitHub Actions <span class="date-badge">2025</span></div>
+          <div class="mm">
+            <span class="tb">45 min</span>
+            <span class="tl vercel">Vercel</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Automated testing + deployment. Every PR runs tests. Merge = instant deploy. Zero-downtime updates.</div>
+            <a href="https://www.youtube.com/watch?v=R8_veQiYBjI" class="vl">
+              <span class="yi"></span>
+              <div class="vi">
+                <div class="vt">GitHub Actions in 100 Seconds</div>
+                <div class="vc">Fireship</div>
+                <div class="vd">2 min</div>
+              </div>
+            </a>
+            <div class="ab">
+              <div class="ab-title">Assignment</div>
+              <ul style="margin-left: 1rem;">
+                <li>Create GitHub Actions workflow</li>
+                <li>Run tests on every PR</li>
+                <li>Auto-deploy to Vercel on merge to main</li>
+                <li>Set up environment variables</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Tests run on every PR</div>
+              <div class="sc-item">Deploy happens automatically</div>
+              <div class="sc-item">Failed tests block merge</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- LUNCH -->
+        <div class="module" style="opacity: 0.6; cursor: default;">
+          <div class="mt">🍽️ Lunch Break</div>
+          <div class="mm"><span class="tb">30 min</span></div>
+        </div>
+
+        <!-- 4.4 Final Capstone -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">4.4 Final Capstone: Enterprise App from Scratch <span class="date-badge">2026</span></div>
+          <div class="mm">
+            <span class="tb">5.5 hrs</span>
+            <span class="tl cursor">Cursor</span>
+            <span class="tl claude">Claude</span>
+            <span class="tl supabase">Supabase</span>
+            <span class="tl vercel">Vercel</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Pick a real problem. Scope it small. Build, test, deploy end-to-end in one day. No cut corners.</div>
+            <div class="ab">
+              <div class="ab-title">Project Ideas</div>
+              <ul style="margin-left: 1rem;">
+                <li>AI-powered feedback collection tool</li>
+                <li>Team wiki + semantic search</li>
+                <li>Invoice/quote generator with templating</li>
+                <li>Meeting notes auto-summarizer</li>
+                <li>Multi-tenant project management tool</li>
+              </ul>
+            </div>
+            <div class="ab">
+              <div class="ab-title">Required Steps</div>
+              <ul style="margin-left: 1rem;">
+                <li>(1) Define scope (30 min): features, constraints, success metrics</li>
+                <li>(2) Design (30 min): DB schema, API routes, UI mockup</li>
+                <li>(3) Build (3 hrs): use Lovable + Cursor + Claude Code</li>
+                <li>(4) Test (45 min): unit tests, e2e flow, error cases</li>
+                <li>(5) Deploy (30 min): GitHub + Vercel + live URL</li>
+                <li>(6) Document (30 min): README, setup instructions</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">App solves a real problem</div>
+              <div class="sc-item">User auth works</div>
+              <div class="sc-item">Data persists correctly</div>
+              <div class="sc-item">Tests pass (80%+ coverage)</div>
+              <div class="sc-item">Deployed to live URL</div>
+              <div class="sc-item">README explains how to use</div>
+              <div class="sc-item">No console errors or bugs</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+
+        <!-- 4.5 Demo Skills + Toolkit -->
+        <div class="module mc" onclick="toggleModule(this)">
+          <div class="mt">4.5 Demo Skills + FDE Toolkit <span class="date-badge">2026</span></div>
+          <div class="mm">
+            <span class="tb">1.5 hrs</span>
+            <span class="tl claude">Claude</span>
+          </div>
+          <div class="mb">
+            <div class="mi">Record a 5-min demo of your project. Build a reusable starter template. Create a prompt library for future projects.</div>
+            <div class="ab">
+              <div class="ab-title">Deliverables</div>
+              <ul style="margin-left: 1rem;">
+                <li><strong>Demo Video (5 min):</strong> Show your app working. Explain the problem + solution. Use a screen recorder.</li>
+                <li><strong>Starter Template:</strong> Extract generic parts into a reusable template repo.</li>
+                <li><strong>Prompt Library:</strong> Save your best prompts for: architecture design, component scaffolding, testing, debugging.</li>
+              </ul>
+            </div>
+            <div class="sc">
+              <div class="sc-title">Success Criteria</div>
+              <div class="sc-item">Demo is clear and compelling</div>
+              <div class="sc-item">Template is usable by others</div>
+              <div class="sc-item">Prompt library has 10+ examples</div>
+            </div>
+          </div>
+          <div class="ei">▼</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <p><strong>Week 1 Complete!</strong> Ready for more? Continue to <a href="Advanced_FDE_Bootcamp_Days5-8_v2.html">Advanced FDE Bootcamp (Days 5-8)</a>.</p>
+    <p style="margin-top: 2rem; color: var(--faint); font-size: 0.9rem;">Last updated: March 2026 | Content refresh: Oct 2025 – March 2026</p>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'fde-w1-v2';
+    const TOTAL_MODULES = 32;
+
+    function loadProgress() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : {};
+    }
+
+    function saveProgress() {
+      const checked = {};
+      document.querySelectorAll('.module input[type="checkbox"]').forEach(cb => {
+        if (cb.checked) checked[cb.id] = true;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(checked));
+      updateStats();
+    }
+
+    function updateStats() {
+      const progress = loadProgress();
+      const checked = Object.keys(progress).length;
+      const pct = Math.round((checked / TOTAL_MODULES) * 100);
+      document.getElementById('progress-fill').style.width = pct + '%';
+      document.getElementById('overall-pct').textContent = pct + '%';
+      document.getElementById('checked-count').textContent = checked + '/' + TOTAL_MODULES + ' modules';
+    }
+
+    function toggleModule(el) {
+      const mb = el.querySelector('.mb');
+      const ei = el.querySelector('.ei');
+      mb.classList.toggle('expanded');
+      ei.classList.toggle('expanded');
+    }
+
+    function switchDay(dayNum) {
+      document.querySelectorAll('.day-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('day-' + dayNum).classList.add('active');
+      document.querySelectorAll('.day-tab').forEach((t, i) => {
+        t.classList.toggle('active', i === dayNum - 1);
+      });
+      window.scrollTo(0, 0);
+    }
+
+    // Add checkboxes to modules
+    window.addEventListener('load', () => {
+      const progress = loadProgress();
+      let moduleIndex = 0;
+      document.querySelectorAll('.module').forEach((mod, idx) => {
+        // Skip lunch breaks and capstones from checkbox logic (optional)
+        if (!mod.querySelector('.mc')) return;
+        const isChecked = progress['mod-' + moduleIndex] || false;
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.id = 'mod-' + moduleIndex;
+        input.checked = isChecked;
+        input.style.marginRight = '0.5rem';
+        input.addEventListener('change', saveProgress);
+        const title = mod.querySelector('.mt');
+        if (title) {
+          title.insertBefore(input, title.firstChild);
+        }
+        moduleIndex++;
+      });
+      updateStats();
+    });
+  </script>
+</body>
+</html>

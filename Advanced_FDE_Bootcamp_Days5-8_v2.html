@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced FDE Bootcamp — Week 2 (v2)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f1419; color: #e0e6ed; line-height: 1.6; }
+        .mc { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .mi { margin-inline: auto; }
+        .mt { margin-top: 2rem; }
+        .mm { margin: 1rem 0; }
+        .tb { display: flex; gap: 1rem; margin: 1.5rem 0; flex-wrap: wrap; }
+        .mb { margin-bottom: 1.5rem; }
+        .vl { display: flex; gap: 1rem; }
+        .yi { justify-content: space-between; align-items: center; }
+        .vi { gap: 0.5rem; }
+        .vt { flex-direction: column; }
+        .vc { align-items: center; }
+        .vd { display: flex; }
+        .ab { padding: 1rem; border-radius: 0.5rem; }
+        .sc { text-align: center; }
+
+        header { background: linear-gradient(135deg, #1a1d27 0%, #2d1f5e 50%, #1a1d27 100%); padding: 3rem 2rem; text-align: center; border-bottom: 2px solid #6c5ce7; }
+        h1 { font-size: 2.2rem; margin-bottom: 0.5rem; color: #00cec9; }
+        .subtitle { font-size: 0.95rem; color: #a8a8b8; }
+
+        .ei { display: inline-block; background: #6c5ce7; color: white; padding: 0.3rem 0.8rem; border-radius: 0.25rem; font-size: 0.85rem; margin-right: 0.5rem; font-weight: 500; }
+
+        .progress-sticky { position: sticky; top: 0; background: rgba(15, 20, 25, 0.95); padding: 1rem 0; border-bottom: 1px solid #2a2d35; z-index: 100; backdrop-filter: blur(10px); }
+        .progress-bar { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .bar-track { height: 6px; background: #1a1d27; border-radius: 3px; overflow: hidden; margin-bottom: 1rem; }
+        .bar-fill { height: 100%; background: linear-gradient(90deg, #6c5ce7, #00cec9, #fdcb6e); width: 0%; transition: width 0.3s ease; }
+
+        .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; font-size: 0.9rem; margin-bottom: 1rem; }
+        .stat-box { background: #1a1d27; padding: 0.8rem; border-radius: 0.5rem; border-left: 3px solid #6c5ce7; }
+        .stat-label { color: #a8a8b8; font-size: 0.8rem; }
+        .stat-value { font-weight: bold; color: #00cec9; }
+
+        .day-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; overflow-x: auto; }
+        .day-tab { padding: 0.75rem 1.5rem; background: #1a1d27; border: 2px solid #2a2d35; border-radius: 0.5rem; cursor: pointer; transition: all 0.3s; white-space: nowrap; }
+        .day-tab.active { background: #6c5ce7; border-color: #6c5ce7; color: white; }
+        .day-tab:hover { border-color: #6c5ce7; }
+        .day-progress { font-size: 0.8rem; color: #a8a8b8; margin-top: 0.2rem; }
+
+        .day { display: none; }
+        .day.active { display: block; }
+
+        .module { background: #1a1d27; border-left: 4px solid #6c5ce7; padding: 1.5rem; margin-bottom: 1.5rem; border-radius: 0.5rem; }
+        .module.accent2 { border-left-color: #00cec9; }
+        .module.accent3 { border-left-color: #fdcb6e; }
+        .module.accent4 { border-left-color: #e17055; }
+
+        .mod-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem; }
+        .mod-title { font-size: 1.2rem; font-weight: 600; color: #00cec9; }
+        .mod-meta { font-size: 0.85rem; color: #a8a8b8; display: flex; gap: 0.8rem; flex-wrap: wrap; }
+        .time-badge { background: #2a2d35; padding: 0.3rem 0.7rem; border-radius: 0.25rem; }
+        .date-badge { background: #10a76f; color: white; padding: 0.3rem 0.7rem; border-radius: 0.25rem; font-weight: 500; }
+
+        .mod-content { margin-bottom: 1rem; }
+        .mod-desc { color: #d0d6e0; line-height: 1.7; margin-bottom: 1rem; }
+
+        .resource-list { list-style: none; margin-bottom: 1rem; }
+        .resource-list li { padding: 0.5rem 0; color: #b8bec8; display: flex; align-items: center; gap: 0.5rem; }
+        .resource-list li:before { content: "▸"; color: #6c5ce7; font-weight: bold; }
+        .resource-link { color: #00cec9; text-decoration: none; word-break: break-word; }
+        .resource-link:hover { text-decoration: underline; }
+
+        .tl { display: inline-block; padding: 0.3rem 0.7rem; border-radius: 0.25rem; font-size: 0.8rem; font-weight: 500; margin-right: 0.3rem; cursor: pointer; }
+        .tl.cursor { background: #2a2d35; color: #00cec9; }
+        .tl.claude { background: #6c5ce7; color: white; }
+        .tl.supabase { background: #10a76f; color: white; }
+        .tl.lovable { background: #ff6b6b; color: white; }
+        .tl.vercel { background: #1a1a1a; color: #e0e6ed; border: 1px solid #6c5ce7; }
+        .tl.n8n { background: #ff6d5a; color: white; }
+        .tl.stripe { background: #6366f1; color: white; }
+        .tl.docker { background: #2496ed; color: white; }
+        .tl.figma { background: #f24e1e; color: white; }
+        .tl.codex { background: #00d9ff; color: #0f1419; }
+
+        .assignment { background: #2a2d35; border: 1px solid #e17055; padding: 1rem; border-radius: 0.5rem; margin-top: 1rem; }
+        .assignment-title { font-weight: 600; color: #e17055; margin-bottom: 0.5rem; }
+        .assignment-desc { color: #d0d6e0; font-size: 0.95rem; line-height: 1.6; }
+
+        .video-embed { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 0.5rem; margin: 1rem 0; background: #0f1419; }
+        .video-embed iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+
+        footer { background: #1a1d27; padding: 2rem; text-align: center; margin-top: 3rem; border-top: 1px solid #2a2d35; }
+        footer a { color: #00cec9; text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        .capstone { background: linear-gradient(135deg, rgba(108, 92, 231, 0.15), rgba(0, 206, 201, 0.1)); border: 2px solid #6c5ce7; padding: 1.5rem; border-radius: 0.5rem; margin: 1.5rem 0; }
+        .capstone-title { font-size: 1.15rem; font-weight: 600; color: #fdcb6e; margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Advanced FDE Bootcamp — Week 2 (v2)</h1>
+        <p class="subtitle">Enterprise-grade AI, CI/CD, SaaS patterns & architecture</p>
+        <p class="subtitle">Content refreshed: Oct 2025 – March 2026</p>
+    </header>
+
+    <div class="progress-sticky">
+        <div class="progress-bar">
+            <div class="bar-track">
+                <div class="bar-fill" id="progressBar"></div>
+            </div>
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-label">Modules</div>
+                    <div class="stat-value" id="statModules">0/19</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Hours</div>
+                    <div class="stat-value" id="statHours">0/48</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Resources</div>
+                    <div class="stat-value" id="statResources">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Capstones</div>
+                    <div class="stat-value">5</div>
+                </div>
+            </div>
+            <div class="day-tabs">
+                <div class="day-tab active" onclick="showDay(5)">Day 5: AI Agents <div class="day-progress">0%</div></div>
+                <div class="day-tab" onclick="showDay(6)">Day 6: CI/CD & Docker <div class="day-progress">0%</div></div>
+                <div class="day-tab" onclick="showDay(7)">Day 7: SaaS UI <div class="day-progress">0%</div></div>
+                <div class="day-tab" onclick="showDay(8)">Day 8: Grand Ship <div class="day-progress">0%</div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mc">
+
+        <!-- DAY 5: AI AGENTS -->
+        <div id="day5" class="day active">
+            <h2 style="color: #00cec9; margin-bottom: 1.5rem;">Day 5: AI Agents — Build Intelligent Tools</h2>
+
+            <!-- 5.1 -->
+            <div class="module">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">5.1 Claude API + Tool Use: Production Agents</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">2 hrs</span>
+                            <span class="date-badge">Jan 2026</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Master the Claude API and tool_use framework to build autonomous agents that can interact with external APIs, databases, and services. Learn function calling, error handling, and streaming responses in production environments.</p>
+                    <ul class="resource-list">
+                        <li><a href="https://anthropic.skilljar.com/claude-with-the-anthropic-api" class="resource-link">Anthropic Academy: Claude API Essentials</a> <span class="tl claude">Course</span></li>
+                        <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" class="resource-link">Tool Use Documentation</a> <span class="tl claude">Docs</span></li>
+                        <li><a href="https://www.deeplearning.ai/short-courses/agent-skills-with-anthropic/" class="resource-link">DeepLearning.AI: Agent Skills</a> <span class="tl claude">Course</span></li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Assignment 5.1: Build a Data Query Agent</div>
+                        <div class="assignment-desc">Create an agent that accepts natural language queries and uses tool_use to fetch data from Supabase, calculate aggregates, and generate reports. Must handle streaming responses.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5.2 -->
+            <div class="module accent2">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">5.2 RAG: Retrieval Augmented Generation</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">2 hrs</span>
+                            <span class="date-badge">Dec 2025</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Implement semantic search and retrieval-augmented generation using pgvector embeddings. Learn how to chunk documents, generate embeddings, and augment LLM prompts with relevant context from your database.</p>
+                    <ul class="resource-list">
+                        <li><a href="https://supabase.com/docs/guides/database/extensions/pgvector" class="resource-link">Supabase pgvector Guide</a> <span class="tl supabase">Docs</span></li>
+                        <li><a href="https://supabase.com/docs/guides/ai" class="resource-link">Supabase AI & Vectors</a> <span class="tl supabase">Docs</span></li>
+                        <li><a href="https://platform.claude.com/docs/build/batch-api" class="resource-link">Claude Batch API (for embeddings)</a> <span class="tl claude">Docs</span></li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Assignment 5.2: Knowledge Base RAG System</div>
+                        <div class="assignment-desc">Build a system that ingests PDF documents, generates embeddings with pgvector, and retrieves relevant chunks to answer user questions. Compare with and without RAG.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5.3 -->
+            <div class="module accent3">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">5.3 Building MCP Servers from Scratch</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">2 hrs</span>
+                            <span class="date-badge">Feb 2026</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Learn the Model Context Protocol (MCP) standard and build TypeScript servers that expose tools and resources. Understand protocol mechanics, bidirectional communication, and deployment patterns.</p>
+                    <ul class="resource-list">
+                        <li><a href="https://learn.deeplearning.ai/courses/mcp-build-rich-context-ai-apps-with-anthropic" class="resource-link">DeepLearning.AI: MCP for AI Apps</a> <span class="tl claude">Course</span></li>
+                        <li><a href="https://anthropic.skilljar.com/introduction-to-model-context-protocol" class="resource-link">Anthropic Academy: MCP Intro</a> <span class="tl claude">Course</span></li>
+                        <li><a href="https://modelcontextprotocol.io/docs/develop/build-server" class="resource-link">MCP Official Build Guide</a> <span class="tl claude">Docs</span></li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Assignment 5.3: Custom MCP Server</div>
+                        <div class="assignment-desc">Build an MCP server in TypeScript that exposes 3+ tools (e.g., database query, API fetch, file operations). Test with Claude Desktop or programmatically.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5.4 -->
+            <div class="module accent4">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">5.4 Claude Agent SDK + Multi-Agent Orchestration</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">1.5 hrs</span>
+                            <span class="date-badge">Mar 2026</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Orchestrate multiple agents using the official Anthropic Agent SDK. Learn delegation, state management, and how to coordinate specialized sub-agents for complex workflows.</p>
+                    <ul class="resource-list">
+                        <li><a href="https://platform.claude.com/docs/en/agent-sdk/overview" class="resource-link">Agent SDK Overview</a> <span class="tl claude">Docs</span></li>
+                        <li><a href="https://platform.claude.com/docs/en/agent-sdk/quickstart" class="resource-link">Agent SDK Quickstart</a> <span class="tl claude">Docs</span></li>
+                        <li><a href="https://nader.substack.com/p/the-complete-guide-to-building-agents" class="resource-link">Nader Dabit: Complete Agent Guide</a> <span class="tl claude">Guide</span></li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Assignment 5.4: Multi-Agent System</div>
+                        <div class="assignment-desc">Build a workflow with 2-3 specialized agents (planner, executor, reviewer) that coordinate to solve a complex task. Use Agent SDK for orchestration.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5.5 CAPSTONE -->
+            <div class="capstone">
+                <div class="capstone-title">5.5 Capstone: Enterprise AI Agent Platform</div>
+                <div class="assignment-desc" style="margin-top: 0.5rem;">
+                    <strong>Build & Deploy (3.5 hrs):</strong> Combine all Day 5 modules into a production platform:
+                    <ul class="resource-list" style="margin-top: 0.8rem;">
+                        <li>RAG system with pgvector knowledge base</li>
+                        <li>Custom MCP server exposing 3+ tools</li>
+                        <li>Multi-agent orchestration for complex requests</li>
+                        <li>Web chat UI with streaming responses (Next.js + shadcn)</li>
+                        <li>Deploy to Vercel + Supabase + MCP server on server</li>
+                    </ul>
+                    <p style="margin-top: 1rem; color: #a8a8b8;">Deliverable: Live app + GitHub repo with architecture docs</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- DAY 6: CI/CD & DOCKER -->
+        <div id="day6" class="day">
+            <h2 style="color: #00cec9; margin-bottom: 1.5rem;">Day 6: Production Architecture — CI/CD, Docker, Automation</h2>
+
+            <!-- 6.1 -->
+            <div class="module">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">6.1 GitHub Actions CI/CD</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">1.5 hrs</span>
+                            <span class="date-badge">Jan 2026</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Master GitHub Actions for automated testing, building, and deploying. Learn workflows, secrets management, matrix builds, and deployment to Vercel and Docker registries.</p>
+                    <ul class="resource-list">
+                        <li><a href="https://www.youtube.com/watch?v=R8_veQiYBjI" class="resource-link">Fireship: GitHub Actions in 100 Seconds</a> <span class="tl cursor">Video</span></li>
+                        <li><a href="https://docs.github.com/en/actions/quickstart" class="resource-link">GitHub Actions Quickstart</a> <span class="tl cursor">Docs</span></li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Assignment 6.1: Full CI/CD Pipeline</div>
+                        <div class="assignment-desc">Set up GitHub Actions to lint, test, build, and deploy a Next.js app. Include secrets for Vercel deployment and Supabase environment vars.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6.2 -->
+            <div class="module accent2">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">6.2 Docker & Containerization</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">1.5 hrs</span>
+                            <span class="date-badge">Feb 2026</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Build and deploy containerized applications with Docker. Learn Dockerfile best practices, multi-stage builds, docker-compose for local dev, and pushing to registries.</p>
+                    <ul class="resource-list">
+                        <li><a href="https://www.youtube.com/watch?v=3c-iBn73dDE" class="resource-link">TechWorld with Nana: Docker Comprehensive Guide</a> <span class="tl cursor">Video</span></li>
+                        <li><a href="https://www.youtube.com/watch?v=31k6AtW-b3Y" class="resource-link">TechWorld with Nana: Docker DevOps Roadmap</a> <span class="tl cursor">Video</span></li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Assignment 6.2: Docker Multi-Stage Build</div>
+                        <div class="assignment-desc">Create a production-grade Dockerfile for a Node.js API and Next.js frontend. Use multi-stage builds and docker-compose to run locally with Postgres.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6.3 -->
+            <div class="module accent3">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">6.3 n8n Workflow Automation</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">2 hrs</span>
+                            <span class="date-badge">Dec 2025</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Build enterprise automation workflows with n8n. Learn node chaining, AI integrations, error handling, and deployment patterns for production no-code automation.</p>
+                    <ul class="resource-list">
+                        <li><a href="https://www.youtube.com/watch?v=1MwSoB0gnM4" class="resource-link">n8n Quick Start Tutorial</a> <span class="tl n8n">Video</span></li>
+                        <li><a href="https://www.youtube.com/watch?v=FBbGjK-vJOw" class="resource-link">n8n Complete Workflow Guide</a> <span class="tl n8n">Video</span></li>
+                        <li><a href="https://www.youtube.com/watch?v=gMSIJjJLyUI" class="resource-link">n8n with AI Agents</a> <span class="tl n8n">Video</span></li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Assignment 6.3: n8n AI Automation</div>
+                        <div class="assignment-desc">Build an n8n workflow that integrates with Claude API to process incoming emails, generate summaries, and post results to Slack. Include error handling.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6.4 -->
+            <div class="module accent4">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">6.4 Supabase Edge Functions + API Security</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">1.5 hrs</span>
+                            <span class="date-badge">Jan 2026</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Deploy serverless functions at the edge with Supabase. Learn rate limiting, CORS, request validation, and integration with database triggers.</p>
+                    <ul class="resource-list">
+                        <li><a href="https://supabase.com/docs/guides/functions/quickstart" class="resource-link">Supabase Edge Functions Quickstart</a> <span class="tl supabase">Docs</span></li>
+                        <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security" class="resource-link">RLS Best Practices</a> <span class="tl supabase">Docs</span></li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Assignment 6.4: Secure Edge API</div>
+                        <div class="assignment-desc">Deploy 2 Edge Functions with rate limiting, JWT verification, and CORS. One function should handle webhook from external service, other should expose secure data.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6.5 -->
+            <div class="module">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">6.5 Database Monitoring + Disaster Recovery</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">1 hr</span>
+                            <span class="date-badge">Feb 2026</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Implement production database reliability. Learn EXPLAIN ANALYZE, query optimization, automated backups, and recovery procedures in Supabase.</p>
+                    <ul class="resource-list">
+                        <li><a href="https://supabase.com/docs/guides/platform/backups" class="resource-link">Supabase Backups & Recovery</a> <span class="tl supabase">Docs</span></li>
+                        <li><a href="https://supabase.com/docs/guides/database/postgres" class="resource-link">Postgres Performance Tips</a> <span class="tl supabase">Docs</span></li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Assignment 6.5: Production Health Checks</div>
+                        <div class="assignment-desc">Analyze slow queries with EXPLAIN ANALYZE. Set up backup schedule. Configure monitoring alerts for disk usage and connection count.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6.6 CAPSTONE -->
+            <div class="capstone">
+                <div class="capstone-title">6.6 Capstone: Production-Hardened App</div>
+                <div class="assignment-desc" style="margin-top: 0.5rem;">
+                    <strong>Build & Deploy (3 hrs):</strong> Deploy Day 5 capstone with production infrastructure:
+                    <ul class="resource-list" style="margin-top: 0.8rem;">
+                        <li>GitHub Actions: lint → test → build → deploy to Vercel</li>
+                        <li>Docker image + docker-compose for local dev parity</li>
+                        <li>n8n workflow for async background jobs</li>
+                        <li>Rate-limited Edge Functions for API endpoints</li>
+                        <li>Database backups + monitoring dashboard</li>
+                    </ul>
+                    <p style="margin-top: 1rem; color: #a8a8b8;">Deliverable: Full CI/CD pipeline + deployed app + monitoring dashboard</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- DAY 7: SAAS UI & PATTERNS -->
+        <div id="day7" class="day">
+            <h2 style="color: #00cec9; margin-bottom: 1.5rem;">Day 7: Advanced UI + SaaS Patterns</h2>
+
+            <!-- 7.1 -->
+            <div class="module">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">7.1 shadcn/ui Enterprise Components</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">1.5 hrs</span>
+                            <span class="date-badge">Jan 2026</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Master enterprise-grade components from shadcn/ui: DataTable with sorting/filtering, Command palette, Dialog system, and complex form builders.</p>
+                    <ul class="resource-list">
+                        <li><a href="https://ui.shadcn.com/docs" class="resource-link">shadcn/ui Documentation</a> <span class="tl cursor">Docs</span></li>
+                        <li><a href="https://ui.shadcn.com/docs/installation/next" class="resource-link">shadcn/ui Next.js Install</a> <span class="tl lovable">Docs</span></li>
+                        <li><a href="https://www.youtube.com/watch?v=7MKEOfSP2s4" class="resource-link">shadcn Dashboard Crash Course</a> <span class="tl cursor">Video</span></li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Assignment 7.1: Enterprise DataTable</div>
+                        <div class="assignment-desc">Build a shadcn DataTable component with sorting, filtering, pagination, and bulk actions. Connect to Supabase. Include dark/light mode toggle.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7.2 -->
+            <div class="module accent2">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">7.2 Charts, Forms & Animations</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">1.5 hrs</span>
+                            <span class="date-badge">Jan 2026</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Create sophisticated dashboards and interactions. Learn Recharts for data visualization, React Hook Form + Zod for validation, and Motion for animations.</p>
+                    <ul class="resource-list">
+                        <li><a href="https://recharts.github.io/en-US/examples/" class="resource-link">Recharts Examples & Docs</a> <span class="tl cursor">Docs</span></li>
+                        <li><a href="https://ui.shadcn.com/docs/forms/react-hook-form" class="resource-link">shadcn Form with React Hook Form</a> <span class="tl lovable">Docs</span></li>
+                        <li><a href="https://motion.dev/docs/react-animation" class="resource-link">Motion: React Animation Library</a> <span class="tl cursor">Docs</span></li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Assignment 7.2: Analytics Dashboard</div>
+                        <div class="assignment-desc">Build a dashboard with Recharts bar/line/area charts fetching real data. Add form for date filtering with React Hook Form. Animate chart entries on load.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7.3 -->
+            <div class="module accent3">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">7.3 RBAC: Role-Based Access Control</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">1.5 hrs</span>
+                            <span class="date-badge">Feb 2026</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Implement role-based access control using Supabase Custom Claims and RLS policies. Secure UI and APIs based on user roles and org membership.</p>
+                    <ul class="resource-list">
+                        <li><a href="https://supabase.com/docs/guides/database/postgres/custom-claims-and-role-based-access-control-rbac" class="resource-link">Supabase RBAC with Custom Claims</a> <span class="tl supabase">Docs</span></li>
+                        <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security" class="resource-link">RLS Policies Deep Dive</a> <span class="tl supabase">Docs</span></li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Assignment 7.3: Multi-Role SaaS</div>
+                        <div class="assignment-desc">Build 3 roles (admin, manager, user) with different permissions. Use Supabase custom claims + RLS. Hide/show UI features based on role. Test access on protected API endpoints.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7.4 -->
+            <div class="module accent4">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">7.4 Multi-Tenant SaaS Architecture</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">1 hr</span>
+                            <span class="date-badge">Oct 2025</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Design and implement multi-tenant systems. Learn org isolation, tenant_id partitioning, and data segregation in Postgres with Supabase.</p>
+                    <ul class="resource-list">
+                        <li><a href="https://dev.to/guides/multi-tenant-saas" class="resource-link">DEV Community: Multi-Tenant Guide</a> <span class="tl cursor">Guide</span></li>
+                        <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security" class="resource-link">Supabase RLS for Multi-Tenancy</a> <span class="tl supabase">Docs</span></li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Assignment 7.4: Tenant Isolation</div>
+                        <div class="assignment-desc">Set up organizations table, add tenant_id to all data tables, and implement RLS policies to isolate org data. Test cross-tenant access rejection.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7.5 -->
+            <div class="module">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">7.5 Stripe Payments & Billing</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">1.5 hrs</span>
+                            <span class="date-badge">Nov 2025</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Integrate Stripe for subscriptions, one-time payments, and billing. Learn Checkout Sessions, webhooks, subscription management, and invoice handling.</p>
+                    <ul class="resource-list">
+                        <li><a href="https://vercel.com/kb/guide/getting-started-with-nextjs-typescript-stripe" class="resource-link">Vercel + Stripe: Next.js Integration</a> <span class="tl vercel">Guide</span></li>
+                        <li><a href="https://stripe.com/docs/payments/checkout" class="resource-link">Stripe Checkout Documentation</a> <span class="tl stripe">Docs</span></li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Assignment 7.5: SaaS Billing System</div>
+                        <div class="assignment-desc">Integrate Stripe Checkout for subscriptions. Create webhook handler for subscription events. Build billing page showing customer details, invoices, and cancel option.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7.6 -->
+            <div class="module accent2">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">7.6 Supabase Realtime: Live Data</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">1 hr</span>
+                            <span class="date-badge">Dec 2025</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Build real-time features with Supabase Realtime. Learn Postgres Changes subscriptions, Presence for user activity, and Broadcast for ephemeral messages.</p>
+                    <ul class="resource-list">
+                        <li><a href="https://supabase.com/docs/guides/realtime" class="resource-link">Supabase Realtime Guide</a> <span class="tl supabase">Docs</span></li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Assignment 7.6: Real-Time Collaboration</div>
+                        <div class="assignment-desc">Build a collaborative feature using Postgres Changes (live updates), Presence (who's online), and Broadcast (messages). Example: shared document with live cursors.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7.7 CAPSTONE -->
+            <div class="capstone">
+                <div class="capstone-title">7.7 Capstone: Full SaaS Platform</div>
+                <div class="assignment-desc" style="margin-top: 0.5rem;">
+                    <strong>Build & Deploy (3 hrs):</strong> Build a complete SaaS product combining all Day 7 modules:
+                    <ul class="resource-list" style="margin-top: 0.8rem;">
+                        <li>Multi-tenant organization structure with RLS</li>
+                        <li>Admin + Team Member + Viewer roles (RBAC)</li>
+                        <li>shadcn DataTable for resource management</li>
+                        <li>Analytics dashboard with Recharts</li>
+                        <li>Stripe subscription billing page</li>
+                        <li>Real-time collaboration (Presence + Broadcast)</li>
+                        <li>Professional UI with animations</li>
+                    </ul>
+                    <p style="margin-top: 1rem; color: #a8a8b8;">Deliverable: Production SaaS app + Stripe test transactions + real-time feature demo</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- DAY 8: GRAND CAPSTONE -->
+        <div id="day8" class="day">
+            <h2 style="color: #00cec9; margin-bottom: 1.5rem;">Day 8: Grand Capstone — Build, Ship & Present</h2>
+
+            <!-- 8.1 -->
+            <div class="module">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">8.1 Scoping Enterprise Projects</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">45 min</span>
+                            <span class="date-badge">Feb 2026</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Master the art of discovery and scoping. Learn to ask the right questions, define requirements, sketch architectures, and identify risks before building.</p>
+                    <ul class="resource-list">
+                        <li><span class="tl cursor">Core Skills:</span> Discovery questions, user stories, scope docs, architecture diagrams</li>
+                        <li><span class="tl cursor">Key Topics:</span> MVP definition, risk assessment, stakeholder alignment</li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Assignment 8.1: Scope Template</div>
+                        <div class="assignment-desc">Create a project scope document: problem statement, user stories, tech stack, timeline (realistic), risks, and architecture sketch.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8.2 -->
+            <div class="module accent2">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">8.2 Figma → Code Pipeline (Design Tokens)</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">45 min</span>
+                            <span class="date-badge">Jan 2026</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Streamline design-to-code workflows using Figma Dev Mode. Export design tokens, components, and use Code Connect for automatic implementations.</p>
+                    <ul class="resource-list">
+                        <li><a href="https://www.youtube.com/watch?v=dXQ7IHkTiMQ" class="resource-link">Figma Dev Mode Walkthrough</a> <span class="tl figma">Video</span></li>
+                        <li><a href="https://www.youtube.com/watch?v=HZuk6Wkx_Eg" class="resource-link">Fireship: Figma for Developers</a> <span class="tl figma">Video</span></li>
+                        <li><a href="https://figma.com/docs" class="resource-link">Figma Developer Docs</a> <span class="tl figma">Docs</span></li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Assignment 8.2: Design Token Export</div>
+                        <div class="assignment-desc">Design a simple component in Figma, export design tokens (colors, spacing, typography) to JSON, and integrate into your Next.js project with CSS variables.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8.3 -->
+            <div class="module accent3">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">8.3 Grand Capstone Planning</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">30 min</span>
+                            <span class="date-badge">Mar 2026</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Pick your capstone problem, write a formal scope doc, create wireframes in Figma, and outline architecture. Instructor review & feedback.</p>
+                    <ul class="resource-list">
+                        <li><span class="tl cursor">Capstone Ideas:</span> Marketplace, AI SaaS, team collaboration tool, analytics platform, scheduling system</li>
+                        <li><span class="tl cursor">Deliverable:</span> Scope doc + Figma wireframes + tech stack + timeline</li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Assignment 8.3: Capstone Proposal</div>
+                        <div class="assignment-desc">Submit scope document and Figma wireframes for instructor review. Get feedback on feasibility within 8-hour build window.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8.4 -->
+            <div class="module accent4">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">8.4 Capstone Build: Phase 1 — Foundation</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">2.5 hrs</span>
+                            <span class="date-badge">Mar 2026</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Start building. Set up Next.js, Supabase, authentication, database schema, and RLS policies. Get the foundation solid before features.</p>
+                    <ul class="resource-list">
+                        <li><span class="tl lovable">Setup:</span> Next.js 14 + Supabase auth + Postgres schema</li>
+                        <li><span class="tl supabase">Security:</span> RLS policies, JWT verification, environment vars</li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Phase 1 Checkpoint</div>
+                        <div class="assignment-desc">Auth flow working, DB schema deployed, RLS policies protecting tables, middleware protecting routes. Push to GitHub. Ready for feature build.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8.5 -->
+            <div class="module">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">8.5 Capstone Build: Phase 2 — Features + AI</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">3 hrs</span>
+                            <span class="date-badge">Mar 2026</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Build core features using shadcn/ui. Integrate AI agents or Claude API for intelligent functionality. Add analytics tracking.</p>
+                    <ul class="resource-list">
+                        <li><span class="tl claude">AI Integration:</span> Claude API, tool_use, or RAG if applicable</li>
+                        <li><span class="tl lovable">UI:</span> shadcn DataTable, forms, charts</li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Phase 2 Checkpoint</div>
+                        <div class="assignment-desc">Core CRUD features working, AI feature integrated and tested, UI complete with responsive design. All features deployed to staging.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8.6 -->
+            <div class="module accent2">
+                <div class="mod-header">
+                    <div>
+                        <div class="mod-title">8.6 Capstone Build: Phase 3 — Polish + Ship</div>
+                        <div class="mod-meta">
+                            <span class="time-badge">2.5 hrs</span>
+                            <span class="date-badge">Mar 2026</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mod-content">
+                    <p class="mod-desc">Production hardening. Add Stripe billing, realtime features, error handling, edge functions, CI/CD, monitoring. Deploy to Vercel. Test end-to-end.</p>
+                    <ul class="resource-list">
+                        <li><span class="tl stripe">Billing:</span> Stripe Checkout + webhooks</li>
+                        <li><span class="tl vercel">Deploy:</span> Vercel + GitHub Actions</li>
+                        <li><span class="tl supabase">Realtime:</span> Postgres Changes or Broadcast</li>
+                    </ul>
+                    <div class="assignment">
+                        <div class="assignment-title">Phase 3 Checkpoint</div>
+                        <div class="assignment-desc">Full error handling, Stripe integration, CI/CD pipeline, deployed to production. All tests passing. Monitoring configured. Ready to demo.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8.7 FINAL CAPSTONE -->
+            <div class="capstone">
+                <div class="capstone-title">8.7 Record Demo + Build FDE Toolkit</div>
+                <div class="assignment-desc" style="margin-top: 0.5rem;">
+                    <strong>Final Deliverables (1.5 hrs):</strong>
+                    <ul class="resource-list" style="margin-top: 0.8rem;">
+                        <li><strong>7-minute demo video:</strong> Screen recording walking through your app, features, AI integration, and code architecture. Upload to YouTube (unlisted).</li>
+                        <li><strong>GitHub repository:</strong> Clean code, README with setup instructions, architecture docs, deployment steps.</li>
+                        <li><strong>FDE Toolkit (starter template):</strong> Scaffold repo with auth, Postgres schema, RLS, shadcn, CI/CD. Ready for next projects.</li>
+                        <li><strong>Prompt library:</strong> Collection of effective prompts for Claude API used in your app. Reusable for future projects.</li>
+                    </ul>
+                    <p style="margin-top: 1rem; color: #a8a8b8;">Graduation: Present at group showcase, get feedback, celebrate! You're now an FDE.</p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <footer>
+        <p>Advanced FDE Bootcamp — Week 2 (v2) | Refreshed Content: Oct 2025 – March 2026</p>
+        <p style="margin-top: 1rem;">
+            <a href="Enterprise_FDE_Bootcamp_v2.html">← Back to Week 1 (Enterprise Fundamentals)</a>
+        </p>
+        <p style="margin-top: 1rem; font-size: 0.9rem; color: #a8a8b8;">
+            Built for engineers ready to ship. Production architectures. Real tools. Real problems.
+        </p>
+    </footer>
+
+    <script>
+        const storageKey = 'fde-w2-v2';
+        const modules = document.querySelectorAll('.module');
+        const totalModules = modules.length;
+        const totalHours = 48;
+
+        function updateProgress() {
+            const completed = document.querySelectorAll('.module[data-completed="true"]').length;
+            const percentage = (completed / totalModules) * 100;
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('statModules').textContent = completed + '/' + totalModules;
+            updateDayProgress();
+        }
+
+        function updateDayProgress() {
+            for (let day = 5; day <= 8; day++) {
+                const dayEl = document.getElementById('day' + day);
+                const dayModules = dayEl.querySelectorAll('.module');
+                const dayCompleted = dayEl.querySelectorAll('.module[data-completed="true"]').length;
+                const dayPct = Math.round((dayCompleted / dayModules.length) * 100);
+                const tabs = document.querySelectorAll('.day-tab');
+                tabs[day - 5].querySelector('.day-progress').textContent = dayPct + '%';
+            }
+        }
+
+        modules.forEach((mod, idx) => {
+            mod.addEventListener('click', () => {
+                const isCompleted = mod.getAttribute('data-completed') === 'true';
+                mod.setAttribute('data-completed', !isCompleted);
+                mod.style.opacity = !isCompleted ? '0.6' : '1';
+                mod.style.textDecoration = !isCompleted ? 'line-through' : 'none';
+                localStorage.setItem(storageKey + '-mod' + idx, !isCompleted);
+                updateProgress();
+            });
+            const saved = localStorage.getItem(storageKey + '-mod' + idx);
+            if (saved === 'true') {
+                mod.setAttribute('data-completed', 'true');
+                mod.style.opacity = '0.6';
+            }
+        });
+
+        function showDay(n) {
+            document.querySelectorAll('.day').forEach(d => d.classList.remove('active'));
+            document.getElementById('day' + n).classList.add('active');
+            document.querySelectorAll('.day-tab').forEach((t, i) => {
+                t.classList.toggle('active', i === (n - 5));
+            });
+            localStorage.setItem(storageKey + '-activeDay', n);
+        }
+
+        const savedDay = localStorage.getItem(storageKey + '-activeDay') || '5';
+        showDay(parseInt(savedDay));
+        updateProgress();
+    </script>
+</body>
+</html>
